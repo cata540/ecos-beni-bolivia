@@ -41,12 +41,23 @@ export const E17: React.FC = () => {
 };
 
 // e18 — La autonomía que nadie resuelve
-export const E18: React.FC = () => (
-  <AbsoluteFill>
-    <Filas titulo="LA «MEDIA LUNA»: TIERRAS BAJAS, 2006" datos={[['SANTA CRUZ', 100, ORO], ['BENI', 70, CIAN], ['TARIJA', 60, '#9b5de5'], ['PANDO', 40, VERDE]]} nota="exigieron más autonomía frente a La Paz" />
-    <Marca />
-  </AbsoluteFill>
-);
+const MEDIA_LUNA: [string, number, number][] = [['Santa Cruz', -63.2, -17.8], ['El Beni', -65.3, -14.5], ['Tarija', -64.7, -21.5], ['Pando', -67.1, -11.0]];
+export const E18: React.FC = () => {
+  const t = useT();
+  return (
+    <AbsoluteFill style={{background: '#000'}}>
+      <Mapa t={t} cam={[[0, -65, -15.5, 1.15]]}
+        deps relleno={(n) => (['Santa Cruz', 'El Beni', 'Tarija', 'Pando'].includes(n) ? 'rgba(255,200,61,.3)' : 'none')}
+        html={(v) => <>{MEDIA_LUNA.map(([n, lon, lat], i) => {
+          const xy = v.pt(lon, lat);
+          const k = sube(t, 1.2 + i * 1.4, 0.6);
+          return <div key={n} style={{position: 'absolute', left: xy[0], top: xy[1], transform: 'translate(-50%,-50%)', opacity: k, fontFamily: F.titulo, fontSize: 36, color: ORO, textShadow: '0 2px 6px #000', textTransform: 'uppercase'}}>{n}</div>;
+        })}</>} />
+      <Cartel t={t} a={0.3} b={11} x={80} y={850} w={1500} s={44}>Santa Cruz, Beni, Tarija y Pando exigieron más autonomía frente a La Paz, sobre todo desde 2006</Cartel>
+      <Marca />
+    </AbsoluteFill>
+  );
+};
 
 // e19 — El giro
 export const E19: React.FC = () => {
@@ -96,7 +107,7 @@ export const E22: React.FC = () => {
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <Mapa t={t} cam={[[0, -65.3, -14.5, 1.6]]} relleno={(n) => (n === 'El Beni' ? 'rgba(255,200,61,.75)' : 'none')} />
-      <Salto t={t} a={0.3} b={25} x={960} y={200} centro s={54} w={1500}>¿Qué le haría falta al Beni para intentarlo otra vez?</Salto>
+      <Cartel t={t} a={0.3} b={25} x={210} y={170} w={1500} s={54}>¿Qué le haría falta al Beni para intentarlo otra vez?</Cartel>
       <Campana t={t} a={8} />
       <Marca />
     </AbsoluteFill>

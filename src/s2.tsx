@@ -69,11 +69,22 @@ export const E14: React.FC = () => {
 };
 
 // e15 — Una economía hecha de vacío
+const STATS_GANADO: [string, string][] = [['+3 MILLONES', 'de cabezas de vacuno'], ['8.000', 'ganaderos'], ['LA MAYORÍA', 'pequeños productores']];
 export const E15: React.FC = () => {
   const t = useT();
   return (
-    <AbsoluteFill>
-      <Filas titulo="UNA ECONOMÍA HECHA DE VACÍO" datos={[['3 MILLONES DE VACAS', 100, ORO], ['8.000 GANADEROS', 27, CIAN], ['POCOS CIENTOS C/U', 10, '#9b5de5']]} nota="la mayoría, pequeños productores" />
+    <AbsoluteFill style={{background: 'linear-gradient(#0b1020,#05070f)'}}>
+      <Txt x={960} y={60} s={62} centro f={F.titulo} c={ORO} w={1700}>UNA ECONOMÍA HECHA DE VACÍO</Txt>
+      {STATS_GANADO.map(([n, d], i) => {
+        const k = sube(t, 1 + i * 1.6, 0.9);
+        const x = 160 + i * 560;
+        return (
+          <div key={n} style={{position: 'absolute', left: x, top: 420, width: 480, opacity: k, transform: `translateY(${(1 - k) * 30}px)`, textAlign: 'center'}}>
+            <div style={{fontFamily: F.titulo, fontSize: 58, color: '#fff'}}>{n}</div>
+            <div style={{fontFamily: F.texto, fontSize: 30, color: '#cfd6ff', marginTop: 10}}>{d}</div>
+          </div>
+        );
+      })}
       <Marca />
     </AbsoluteFill>
   );

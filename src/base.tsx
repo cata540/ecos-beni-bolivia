@@ -1,6 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, interpolate, random, spring, Easing, useCurrentFrame} from 'remotion';
-import {geoMercator, geoPath, GeoProjection} from 'd3-geo';
+import {AbsoluteFill, Img, interpolate, random, spring, staticFile, Easing, useCurrentFrame} from 'remotion';
 import {loadFont as anton} from '@remotion/google-fonts/Anton';
 import {loadFont as inter} from '@remotion/google-fonts/Inter';
 import {loadFont as fell} from '@remotion/google-fonts/IMFellEnglish';
@@ -77,49 +76,64 @@ export const Campana: React.FC<{t: number; a: number}> = ({t, a}) => {
   );
 };
 
-// ---------------- mapa vectorial de Bolivia/Beni (sin textura satelital) ----------------
+// ---------------- mapa de satélite real (textura noche.png, igual estilo que España vacía / Amazonía de Perú) ----------------
+type Anillos = number[][][][];
 type G = {type: string; coordinates: any};
 export const GEO = geo as unknown as {dep: Record<string, G>; paises: Record<string, G>};
 export const BENI = GEO.dep['El Beni'];
 
-export type Cam = [number, number, number, number][]; // [segundo, lon, lat, escala]
-const BASE_ESCALA = 1600;
-const proyeccion = (lon: number, lat: number, escala: number): GeoProjection => geoMercator().center([lon, lat]).scale(escala * BASE_ESCALA).translate([960, 540]);
+// textura: recorte de noche-latam.png (documental-factory), calibrado a ojo con las fronteras reales
+const TX = {w: 2880, h: 2892, lw: -75, le: -50, ln: -5, ls: -30};
+export const xy = (lon: number, lat: number): [number, number] => [((lon - TX.lw) / (TX.le - TX.lw)) * TX.w, ((TX.ln - lat) / (TX.ln - TX.ls)) * TX.h];
+const anillos = (geom: G): number[][][][] => {
+  if (geom.type === 'Polygon') return [geom.coordinates];
+  if (geom.type === 'MultiPolygon') return geom.coordinates;
+  return [];
+};
+export const camino = (geom: G): string => anillos(geom).map((poly) => poly.map((ring) => 'M' + ring.map(([a, b]: number[]) => xy(a, b).map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z').join('')).join('');
+export const DEP: Record<string, string> = Object.fromEntries(Object.entries(GEO.dep).map(([n, v]) => [n, camino(v)]));
+export const PAIS: Record<string, string> = Object.fromEntries(Object.entries(GEO.paises).map(([n, v]) => [n, camino(v)]));
 
-export const Mapa: React.FC<{t: number; cam: Cam; fondo?: string; deps?: boolean; relleno?: (n: string) => string; vineta?: number;
-  svg?: (p: GeoProjection) => React.ReactNode; html?: (p: GeoProjection) => React.ReactNode}> =
-  ({t, cam, fondo = '#02030a', deps = false, relleno, vineta = 0.6, svg, html}) => {
+export type Cam = [number, number, number, number][]; // [segundo, lon, lat, escala]
+export type Vista = {pt: (lon: number, lat: number) => [number, number]; s: number};
+
+export const Mapa: React.FC<{t: number; cam: Cam; deps?: boolean; relleno?: (n: string) => string; vineta?: number;
+  svg?: (v: {xy: (lon: number, lat: number) => [number, number]; s: number}) => React.ReactNode; html?: (v: Vista) => React.ReactNode}> =
+  ({t, cam, deps = false, relleno, vineta = 0.55, svg, html}) => {
     const xs = cam.map((p) => p[0]).reduce<number[]>((a, x) => [...a, a.length ? Math.max(x, a[a.length - 1] + 0.1) : x], []);
     const v = (i: number) => (cam.length < 2 ? cam[0][i] : interpolate(t, xs, cam.map((p) => p[i] as number), {...cl, easing: Easing.inOut(Easing.sin)}));
-    const lon = v(1) + Math.sin(t * 0.17) * 0.1, lat = v(2) + Math.cos(t * 0.23) * 0.07, escala = v(3) * (1 + 0.03 * Math.sin(t * 0.31));
-    const p = proyeccion(lon, lat, escala);
-    const g = geoPath(p);
+    const lon = v(1) + Math.sin(t * 0.17) * 0.08, lat = v(2) + Math.cos(t * 0.23) * 0.05, s = v(3) * (1 + 0.025 * Math.sin(t * 0.31));
+    let [cx, cy] = xy(lon, lat);
+    cx = Math.max(970 / s, Math.min(TX.w - 970 / s, cx));
+    cy = Math.max(550 / s, Math.min(TX.h - 550 / s, cy));
+    const tr = `translate(960 540) scale(${s}) translate(${-cx} ${-cy})`;
+    const pt = (lon2: number, lat2: number): [number, number] => { const [x, y] = xy(lon2, lat2); return [960 + (x - cx) * s, 540 + (y - cy) * s]; };
+    const caja: React.CSSProperties = {position: 'absolute', left: 960 - cx * s, top: 540 - cy * s, width: TX.w * s, height: TX.h * s, maxWidth: 'none'};
     return (
-      <AbsoluteFill style={{background: fondo, overflow: 'hidden'}}>
-        <svg width={1920} height={1080} style={{position: 'absolute'}}>
-          {Object.entries(GEO.paises).map(([n, geom]) => (
-            <path key={n} d={g(geom as any) || ''} fill={n === 'Bolivia' ? 'rgba(10,20,40,.4)' : '#101d33'} stroke={NARANJA} strokeOpacity={0.55} strokeWidth={1.3} />
-          ))}
-          {deps && Object.entries(GEO.dep).map(([n, geom]) => (
-            <path key={n} d={g(geom as any) || ''} fill={relleno ? relleno(n) : 'none'} stroke="rgba(255,255,255,.28)" strokeWidth={1} />
-          ))}
-          <path d={g(BENI as any) || ''} fill={relleno ? relleno('El Beni') : 'none'} stroke={ORO} strokeWidth={3.4} style={{filter: relleno?.('El Beni')?.includes('ffc83d') || relleno?.('El Beni')?.includes('255,200') ? 'drop-shadow(0 0 30px #ffb300)' : undefined}} />
-          {svg?.(p)}
+      <AbsoluteFill style={{background: '#02030a', overflow: 'hidden'}}>
+        <Img src={staticFile('img/noche.png')} style={caja} />
+        <svg width={1920} height={1080} style={{position: 'absolute', overflow: 'visible'}}>
+          <g transform={tr}>
+            {Object.entries(PAIS).map(([n, d]) => <path key={n} d={d} fill="rgba(2,8,18,.22)" stroke={NARANJA} strokeOpacity={0.6} strokeWidth={2 / s} vectorEffect="non-scaling-stroke" />)}
+            {deps && Object.entries(DEP).map(([n, d]) => <path key={n} d={d} fill={relleno ? relleno(n) : 'none'} stroke="rgba(255,255,255,.3)" strokeWidth={1.2 / s} vectorEffect="non-scaling-stroke" />)}
+            <path d={DEP['El Beni']} fill={relleno ? relleno('El Beni') : 'none'} stroke={ORO} strokeWidth={4 / s} vectorEffect="non-scaling-stroke" />
+            {svg?.({xy, s})}
+          </g>
         </svg>
-        {html?.(p)}
+        {html?.({pt, s})}
         {vineta > 0 && <AbsoluteFill style={{boxShadow: `inset 0 0 220px rgba(0,0,0,${vineta})`}} />}
       </AbsoluteFill>
     );
   };
 
-export const Pin: React.FC<{t: number; p: GeoProjection; lon: number; lat: number; a: number; b?: number; texto: string; c?: string; s?: number; punto?: boolean; dy?: number; dx?: number}> = ({t, p, lon, lat, a, b = 999, texto, c = '#fff', s = 40, punto = true, dy = 0, dx = 0}) => {
+export const Pin: React.FC<{t: number; v: Vista; lon: number; lat: number; a: number; b?: number; texto: string; c?: string; s?: number; punto?: boolean; dy?: number; dx?: number}> = ({t, v, lon, lat, a, b = 999, texto, c = '#fff', s = 40, punto = true, dy = 0, dx = 0}) => {
   if (t < a || t > b + 0.4) return null;
-  const xy = p([lon, lat]) || [960, 540];
+  const [x, y] = v.pt(lon, lat);
   const k = entra(t, a);
   return (
-    <g transform={`translate(${xy[0]} ${xy[1]})`} opacity={Math.min(1, k) * (1 - sube(t, b, 0.35))}>
-      {punto && <circle r={9} fill={c} />}
-      <text x={dx} y={(punto ? 34 : 0) + dy} fontFamily={F.titulo} fontSize={s} fill={c} textAnchor="middle" style={{filter: 'drop-shadow(0 2px 4px rgba(0,0,0,.8))'}}>{texto}</text>
-    </g>
+    <div style={{position: 'absolute', left: x, top: y, opacity: Math.min(1, k) * (1 - sube(t, b, 0.35)), transform: 'translate(-50%,-50%)'}}>
+      {punto && <div style={{width: 16, height: 16, borderRadius: 8, background: c, boxShadow: `0 0 0 10px ${c}33`}} />}
+      <div style={{fontFamily: F.titulo, fontSize: s, color: c, whiteSpace: 'nowrap', marginTop: dy, marginLeft: dx, textShadow: SOMBRA}}>{texto}</div>
+    </div>
   );
 };

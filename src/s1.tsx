@@ -11,12 +11,7 @@ export const E01: React.FC = () => {
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <Mapa t={t} cam={[[0, -63, -16, 1.1], [8, BENI_LON, BENI_LAT, 1.5], [20, BENI_LON, BENI_LAT, 2.2], [30, BENI_LON, BENI_LAT, 2.6]]}
-        relleno={(n) => (n === 'El Beni' ? 'rgba(255,200,61,.85)' : 'none')}
-        svg={(p) => {
-          // silueta de Uruguay superpuesta a escala sobre el Beni, para comparar tamaños
-          const uy = p([-56, -32.5]);
-          return uy ? <circle cx={uy[0]} cy={uy[1] + 60} r={2} fill="none" /> : null;
-        }} />
+        relleno={(n) => (n === 'El Beni' ? 'rgba(255,200,61,.85)' : 'none')} />
       <Entre t={t} a={0} b={30}><AbsoluteFill style={{background: 'rgba(2,4,10,.35)'}} /></Entre>
       <Salto t={t} a={0.2} b={7.8} x={80} y={90} s={78} w={1500}>CABE URUGUAY ENTERO</Salto>
       <Salto t={t} a={8} b={19.8} x={80} y={90} s={70} c={ORO} w={1400}>213.564 KM²</Salto>
@@ -74,10 +69,9 @@ export const E04: React.FC = () => {
     <AbsoluteFill style={{background: '#000'}}>
       <Mapa t={t} cam={[[0, BENI_LON, BENI_LAT, 2.2], [36, BENI_LON, BENI_LAT, 2.4]]}
         relleno={(n) => (n === 'El Beni' ? 'rgba(255,200,61,.3)' : 'none')}
-        html={(p) => <>
+        html={(v) => <>
           {pueblos.map(([n, lon, lat, a]) => {
-            const xy = p([lon, lat]);
-            if (!xy) return null;
+            const xy = v.pt(lon, lat);
             const k = sube(t, a, 0.6);
             return <div key={n} style={{position: 'absolute', left: xy[0], top: xy[1], opacity: k, transform: 'translate(-50%,-50%)'}}>
               <div style={{width: 16, height: 16, borderRadius: 8, background: ORO, boxShadow: '0 0 0 10px rgba(255,200,61,.25)'}} />
@@ -154,9 +148,9 @@ export const E08: React.FC = () => {
     <AbsoluteFill style={{background: '#000'}}>
       <Mapa t={t} cam={[[0, -64.9, -14.83, 2.6], [20, -64.9, -14.83, 3], [38, -64.9, -14.83, 2.6]]}
         relleno={(n) => (n === 'El Beni' ? 'rgba(47,128,237,.25)' : 'none')}
-        html={(p) => {
-          const xy = p([-64.9, -14.83]);
-          return xy ? <div style={{position: 'absolute', left: xy[0], top: xy[1], transform: 'translate(-50%,-50%)', fontFamily: F.titulo, fontSize: 38, color: '#fff', textShadow: '0 2px 6px #000'}}>TRINIDAD</div> : null;
+        html={(v) => {
+          const xy = v.pt(-64.9, -14.83);
+          return <div style={{position: 'absolute', left: xy[0], top: xy[1], transform: 'translate(-50%,-50%)', fontFamily: F.titulo, fontSize: 38, color: '#fff', textShadow: '0 2px 6px #000'}}>TRINIDAD</div>;
         }} />
       <Salto t={t} a={0.3} b={13} x={80} y={90} s={58} w={1500}>EL RÍO ES LA CARRETERA</Salto>
       <Salto t={t} a={22} b={36} x={80} y={850} s={44} w={1500}>Trinidad: rodeada por el Ibare, el Beni y el Mamoré</Salto>
