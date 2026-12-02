@@ -41,6 +41,7 @@ export const E12: React.FC = () => {
     <AbsoluteFill>
       <Camellones />
       <Salto t={t} a={30} b={48} x={90} y={200} s={36} w={1300}>cultura Casarabe · años 500 a 1400 d.C.</Salto>
+      <TarjetaFoto t={t} a={3} foto="causeway_moxos.jpg" nombre="CALZADA PRECOLOMBINA" credito="Foto: Bruno Roux, CC BY-SA 4.0" x={1480} y={80} />
       <Marca />
     </AbsoluteFill>
   );

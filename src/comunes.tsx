@@ -196,7 +196,7 @@ export const Coropleta: React.FC<{titulo?: string}> = ({titulo = 'EL MAPA DEL VA
 };
 
 // ---- NUEVO: tarjeta de foto real (dominio público) + bandera, como en «¿Qué Nota Le Pone El Mundo A España?» ----
-export const TarjetaFoto: React.FC<{t: number; a: number; foto: string; nombre: string; x?: number; y?: number; w?: number}> = ({t, a, foto, nombre, x = 1480, y = 760, w = 380}) => {
+export const TarjetaFoto: React.FC<{t: number; a: number; foto: string; nombre: string; x?: number; y?: number; w?: number; credito?: string}> = ({t, a, foto, nombre, x = 1480, y = 760, w = 380, credito}) => {
   const k = entra(t, a);
   if (t < a - 0.1) return null;
   return (
@@ -206,6 +206,7 @@ export const TarjetaFoto: React.FC<{t: number; a: number; foto: string; nombre: 
         <span style={{fontSize: 26}}>🇧🇴</span>
         <span style={{fontFamily: F.titulo, fontSize: 26, color: '#fff'}}>{nombre}</span>
       </div>
+      {credito && <div style={{background: 'rgba(10,15,25,.75)', padding: '3px 10px', fontFamily: F.texto, fontSize: 14, color: '#cfd6e0'}}>{credito}</div>}
     </div>
   );
 };

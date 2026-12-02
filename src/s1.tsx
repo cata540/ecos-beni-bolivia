@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {F, ORO, ROJO, VERDE, CIAN, NARANJA, Txt, Salto, Entre, Cartel, Campana, Marca, Particulas, Mapa, useT, sube} from './base';
-import {Globo, Filas, Tarjetas, Coropleta} from './comunes';
+import {Globo, Filas, Tarjetas, Coropleta, TarjetaFoto} from './comunes';
 
 const BENI_LON = -65.3, BENI_LAT = -14.5;
 
@@ -172,6 +172,7 @@ export const E08: React.FC = () => {
       </svg>
       <Salto t={t} a={0.3} b={13} x={80} y={90} s={58} w={1500}>EL RÍO ES LA CARRETERA</Salto>
       <Salto t={t} a={22} b={36} x={80} y={850} s={44} w={1500}>Trinidad: rodeada por el Ibare, el Beni y el Mamoré</Salto>
+      <TarjetaFoto t={t} a={22.5} foto="trinidad_catedral.jpg" nombre="TRINIDAD, BENI" credito="Foto: Dani Angulo, CC BY-SA 3.0" />
       <Marca />
     </AbsoluteFill>
   );
