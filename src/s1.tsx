@@ -172,7 +172,7 @@ export const E08: React.FC = () => {
       </svg>
       <Salto t={t} a={0.3} b={13} x={80} y={90} s={58} w={1500}>EL RÍO ES LA CARRETERA</Salto>
       <Salto t={t} a={22} b={36} x={80} y={850} s={44} w={1500}>Trinidad: rodeada por el Ibare, el Beni y el Mamoré</Salto>
-      <TarjetaFoto t={t} a={22.5} foto="trinidad_catedral.jpg" nombre="TRINIDAD, BENI" credito="Foto: Dani Angulo, CC BY-SA 3.0" />
+      <TarjetaFoto t={t} a={22.5} foto="trinidad_catedral.jpg" nombre="TRINIDAD, BENI" />
       <Marca />
     </AbsoluteFill>
   );
