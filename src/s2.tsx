@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {F, ORO, ROJO, VERDE, CIAN, Txt, Salto, Entre, Cartel, Marca, Mapa, useT, sube} from './base';
-import {Tarjetas, Fauna, AntesDespues, Camellones, Pergamino, Filas} from './comunes';
+import {Tarjetas, Fauna, AntesDespues, Camellones, Pergamino, Filas, TarjetaFoto} from './comunes';
 
 // e09 — Los pueblos del agua
 export const E09: React.FC = () => {
@@ -10,7 +10,16 @@ export const E09: React.FC = () => {
 };
 
 // e10 — Fauna de un lugar que parece vacío
-export const E10: React.FC = () => <AbsoluteFill><Fauna /><Marca /></AbsoluteFill>;
+export const E10: React.FC = () => {
+  const t = useT();
+  return (
+    <AbsoluteFill>
+      <Fauna />
+      <TarjetaFoto t={t} a={2.2} foto="jaguar.jpg" nombre="JAGUAR, BENI" />
+      <Marca />
+    </AbsoluteFill>
+  );
+};
 
 // e11 — El láser que encontró lo que nadie vio
 export const E11: React.FC = () => {

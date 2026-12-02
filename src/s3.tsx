@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {F, ORO, ROJO, VERDE, CIAN, Txt, Salto, Entre, Cartel, Campana, Marca, Mapa, useT, sube} from './base';
-import {Globo, Filas, Camellones} from './comunes';
+import {Globo, Filas, Camellones, TarjetaFoto} from './comunes';
 
 // e16 — Un pariente al otro lado de la frontera
 export const E16: React.FC = () => {
@@ -42,6 +42,7 @@ export const E17: React.FC = () => {
       <Salto t={t} a={0.3} b={13} x={80} y={90} s={58} w={1500}>LA INUNDACIÓN VUELVE A COBRAR</Salto>
       <Salto t={t} a={13} b={34} x={80} y={850} s={70} c={ROJO} w={1500}>+100.000 CABEZAS DE GANADO PERDIDAS</Salto>
       <Salto t={t} a={44} b={56} x={80} y={960} s={38} w={1400}>un tramo de carretera cortado deja sin diésel a varios municipios</Salto>
+      <TarjetaFoto t={t} a={34} foto="poopo.jpg" nombre="LAGO POOPÓ, BOLIVIA" x={1480} y={120} />
       <Campana t={t} a={0} />
       <Marca />
     </AbsoluteFill>

@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill} from 'remotion';
+import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {F, ORO, ROJO, VERDE, CIAN, NARANJA, Txt, Salto, Entre, Cartel, Campana, Marca, Particulas, Mapa, useT, sube} from './base';
 import {Globo, Filas, Tarjetas, Coropleta} from './comunes';
 
@@ -101,9 +101,10 @@ export const E05: React.FC = () => {
     <AbsoluteFill style={{background: '#000'}}>
       <Mapa t={t} cam={[[0, BENI_LON, BENI_LAT, 2.3], [20, BENI_LON, BENI_LAT, 2.0], [50, BENI_LON, BENI_LAT, 2.1]]}
         relleno={(n) => (n === 'El Beni' ? `rgba(47,128,237,${0.15 + inund * 0.55})` : 'none')} />
+      <Entre t={t} a={44} b={56} modo="fundido"><Img src={staticFile('fotos/rios.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover'}} /></Entre>
       <Salto t={t} a={0.3} b={11} x={80} y={90} s={60} w={1500}>NOVIEMBRE A MARZO: LA LLUVIA MANDA</Salto>
       <Salto t={t} a={20} b={44} x={80} y={850} s={78} c={CIAN} w={1500}>100.000–150.000 KM² INUNDADOS</Salto>
-      <Salto t={t} a={44} b={56} x={80} y={960} s={40} w={1400}>un espejo de agua, visible desde un satélite</Salto>
+      <Salto t={t} a={44} b={56} x={80} y={960} s={40} w={1400} c="#fff">un espejo de agua, visible desde un satélite (NASA, imagen real)</Salto>
       <Campana t={t} a={45} />
       <Marca />
     </AbsoluteFill>

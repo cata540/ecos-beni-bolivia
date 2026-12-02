@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, random} from 'remotion';
+import {AbsoluteFill, Img, random, staticFile} from 'remotion';
 import {geoOrthographic, geoMercator, geoPath} from 'd3-geo';
 import {F, ORO, ROJO, VERDE, CIAN, NARANJA, Txt, sube, entra, useT, GEO, BENI} from './base';
 
@@ -192,5 +192,20 @@ export const Coropleta: React.FC<{titulo?: string}> = ({titulo = 'EL MAPA DEL VA
         ))}
       </div>
     </AbsoluteFill>
+  );
+};
+
+// ---- NUEVO: tarjeta de foto real (dominio público) + bandera, como en «¿Qué Nota Le Pone El Mundo A España?» ----
+export const TarjetaFoto: React.FC<{t: number; a: number; foto: string; nombre: string; x?: number; y?: number; w?: number}> = ({t, a, foto, nombre, x = 1480, y = 760, w = 380}) => {
+  const k = entra(t, a);
+  if (t < a - 0.1) return null;
+  return (
+    <div style={{position: 'absolute', left: x, top: y, width: w, opacity: k, transform: `translateY(${(1 - k) * 30}px)`, borderRadius: 14, overflow: 'hidden', boxShadow: '0 14px 40px rgba(0,0,0,.6)', border: '3px solid #fff'}}>
+      <Img src={staticFile(`fotos/${foto}`)} style={{width: '100%', height: w * 0.62, objectFit: 'cover', display: 'block'}} />
+      <div style={{background: 'rgba(10,15,25,.92)', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 10}}>
+        <span style={{fontSize: 26}}>🇧🇴</span>
+        <span style={{fontFamily: F.titulo, fontSize: 26, color: '#fff'}}>{nombre}</span>
+      </div>
+    </div>
   );
 };
