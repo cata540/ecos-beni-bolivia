@@ -82,9 +82,15 @@ type G = {type: string; coordinates: any};
 export const GEO = geo as unknown as {dep: Record<string, G>; paises: Record<string, G>};
 export const BENI = GEO.dep['El Beni'];
 
-// textura: recorte de noche-latam.png (documental-factory), calibrado a ojo con las fronteras reales
-const TX = {w: 2880, h: 2892, lw: -75, le: -50, ln: -5, ls: -30};
-export const xy = (lon: number, lat: number): [number, number] => [((lon - TX.lw) / (TX.le - TX.lw)) * TX.w, ((TX.ln - lat) / (TX.ln - TX.ls)) * TX.h];
+// textura: recorte de mundo-latam.png (documental-factory, tiles Web Mercator z=5 x0=5 y0=12), calibrado con las fronteras reales
+const TX = {w: 2046, h: 2172};
+const Z = 5, TILE = 256, N = 2 ** Z, CROP_OX = 5 * TILE + 1041.0667, CROP_OY = 12 * TILE + 1069.5203, ESCALA_RECORTE = 3;
+export const xy = (lon: number, lat: number): [number, number] => {
+  const worldX = ((lon + 180) / 360) * N * TILE;
+  const latRad = (lat * Math.PI) / 180;
+  const worldY = ((1 - Math.asinh(Math.tan(latRad)) / Math.PI) / 2) * N * TILE;
+  return [(worldX - CROP_OX) * ESCALA_RECORTE, (worldY - CROP_OY) * ESCALA_RECORTE];
+};
 const anillos = (geom: G): number[][][][] => {
   if (geom.type === 'Polygon') return [geom.coordinates];
   if (geom.type === 'MultiPolygon') return geom.coordinates;
@@ -99,7 +105,7 @@ export type Vista = {pt: (lon: number, lat: number) => [number, number]; s: numb
 
 export const Mapa: React.FC<{t: number; cam: Cam; deps?: boolean; relleno?: (n: string) => string; vineta?: number;
   svg?: (v: {xy: (lon: number, lat: number) => [number, number]; s: number}) => React.ReactNode; html?: (v: Vista) => React.ReactNode}> =
-  ({t, cam, deps = false, relleno, vineta = 0.55, svg, html}) => {
+  ({t, cam, deps = false, relleno, vineta = 0.3, svg, html}) => {
     const xs = cam.map((p) => p[0]).reduce<number[]>((a, x) => [...a, a.length ? Math.max(x, a[a.length - 1] + 0.1) : x], []);
     const v = (i: number) => (cam.length < 2 ? cam[0][i] : interpolate(t, xs, cam.map((p) => p[i] as number), {...cl, easing: Easing.inOut(Easing.sin)}));
     const lon = v(1) + Math.sin(t * 0.17) * 0.08, lat = v(2) + Math.cos(t * 0.23) * 0.05, s = v(3) * (1 + 0.025 * Math.sin(t * 0.31));
@@ -111,10 +117,10 @@ export const Mapa: React.FC<{t: number; cam: Cam; deps?: boolean; relleno?: (n: 
     const caja: React.CSSProperties = {position: 'absolute', left: 960 - cx * s, top: 540 - cy * s, width: TX.w * s, height: TX.h * s, maxWidth: 'none'};
     return (
       <AbsoluteFill style={{background: '#02030a', overflow: 'hidden'}}>
-        <Img src={staticFile('img/noche.png')} style={caja} />
+        <Img src={staticFile('img/dia.png')} style={caja} />
         <svg width={1920} height={1080} style={{position: 'absolute', overflow: 'visible'}}>
           <g transform={tr}>
-            {Object.entries(PAIS).map(([n, d]) => <path key={n} d={d} fill="rgba(2,8,18,.22)" stroke={NARANJA} strokeOpacity={0.6} strokeWidth={2 / s} vectorEffect="non-scaling-stroke" />)}
+            {Object.entries(PAIS).map(([n, d]) => <path key={n} d={d} fill="none" stroke={NARANJA} strokeOpacity={0.75} strokeWidth={2.4 / s} vectorEffect="non-scaling-stroke" />)}
             {deps && Object.entries(DEP).map(([n, d]) => <path key={n} d={d} fill={relleno ? relleno(n) : 'none'} stroke="rgba(255,255,255,.3)" strokeWidth={1.2 / s} vectorEffect="non-scaling-stroke" />)}
             <path d={DEP['El Beni']} fill={relleno ? relleno('El Beni') : 'none'} stroke={ORO} strokeWidth={4 / s} vectorEffect="non-scaling-stroke" />
             {svg?.({xy, s})}

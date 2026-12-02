@@ -7,7 +7,7 @@ import {F, ORO, ROJO, VERDE, CIAN, NARANJA, Txt, sube, entra, useT, GEO, BENI} f
 export const Globo: React.FC<{titulo?: string}> = ({titulo = 'BOLIVIA'}) => {
   const t = useT();
   const f = t * 30;
-  const p = geoOrthographic().translate([1200, 560]).scale(500 + 330 * sube(f, 0, 120)).rotate([65 + 20 * (1 - sube(f, 0, 60)), 18 * sube(f, 0, 60)]);
+  const p = geoOrthographic().translate([1200, 560]).scale(500 + 330 * sube(f, 0, 120)).rotate([65 + 20 * (1 - sube(f, 0, 60)) - t * 1.1, 18 * sube(f, 0, 60) + Math.sin(t * 0.2) * 5]);
   const g = geoPath(p as any);
   return (
     <AbsoluteFill style={{background: '#02030a'}}>
@@ -150,6 +150,47 @@ export const Fauna: React.FC = () => {
         {bicho('JAGUAR', 960, 520, 0.9, ORO, 'M-100 20 Q-60 -40 0 -40 Q60 -40 100 20 Q60 40 0 40 Q-60 40 -100 20Z')}
         {bicho('CAPIBARA', 1500, 520, 1.5, '#9a6b3d', 'M-110 10 Q-70 -36 0 -34 Q80 -34 110 10 Q60 40 0 40 Q-60 40 -110 10Z')}
       </svg>
+    </AbsoluteFill>
+  );
+};
+
+// ---- NUEVO: coropleta real (como «el mapa del vacío» del canal) ----
+// Habitantes por km², censo 2024 (INE Bolivia) sobre superficie oficial de cada departamento.
+const DENSIDAD: [string, number, number][] = [
+  ['La Paz', 3022566, 133985], ['Santa Cruz', 3122605, 370621], ['Cochabamba', 2016357, 55631],
+  ['Potosí', 861292, 118218], ['Chuquisaca', 606027, 51524], ['Oruro', 571471, 53588],
+  ['Tarija', 534210, 37623], ['El Beni', 488260, 213564], ['Pando', 134194, 63827],
+];
+const BINS: [number, string, string][] = [[10, '#8b1a1a', 'menos de 10'], [25, '#d94f3d', '10 a 25'], [50, '#f2a93b', '25 a 50'], [9e9, '#2f8f8f', 'más de 50']];
+const colorDensidad = (d: number) => BINS.find(([max]) => d < max)![1];
+export const Coropleta: React.FC<{titulo?: string}> = ({titulo = 'EL MAPA DEL VACÍO'}) => {
+  const t = useT();
+  const p = geoMercator().center([-64.7, -16.8]).scale(1700).translate([1020, 560]);
+  const g = geoPath(p as any);
+  const porNombre = Object.fromEntries(DENSIDAD.map(([n, pob, km2]) => [n, pob / km2]));
+  return (
+    <AbsoluteFill style={{background: '#f3ede0'}}>
+      <Txt x={90} y={50} s={64} f={F.titulo} c="#2b1d10">{titulo}</Txt>
+      <Txt x={96} y={120} s={28} c="#6b5a40">habitantes por km² · censo 2024</Txt>
+      <svg width={1920} height={1080} style={{position: 'absolute'}}>
+        {Object.entries(GEO.dep).map(([n, geom], i) => {
+          const k = entra(t, 0.5 + i * 0.12);
+          return <path key={n} d={g(geom as any) || ''} fill={colorDensidad(porNombre[n])} stroke="#f3ede0" strokeWidth={2.5} opacity={k} />;
+        })}
+        <path d={g(BENI as any) || ''} fill="none" stroke="#2b1d10" strokeWidth={4} />
+      </svg>
+      {(() => {
+        const xy = p([-65.3, -14.5]); if (!xy) return null;
+        return <Txt x={xy[0]} y={xy[1] - 10} s={26} c="#2b1d10" centro>BENI {porNombre['El Beni'].toFixed(1)}</Txt>;
+      })()}
+      <div style={{position: 'absolute', left: 90, top: 820, background: 'rgba(255,255,255,.85)', border: '2px solid #2b1d10', borderRadius: 10, padding: '16px 22px'}}>
+        {BINS.map(([max, color, label]) => (
+          <div key={label} style={{display: 'flex', alignItems: 'center', gap: 10, marginTop: 4}}>
+            <div style={{width: 24, height: 24, background: color, border: '1px solid #2b1d10'}} />
+            <div style={{fontFamily: F.texto, fontSize: 24, color: '#2b1d10'}}>{label}</div>
+          </div>
+        ))}
+      </div>
     </AbsoluteFill>
   );
 };

@@ -54,12 +54,12 @@ export const E18: React.FC = () => {
   const t = useT();
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <Mapa t={t} cam={[[0, -65, -15.5, 1.15]]}
-        deps relleno={(n) => (['Santa Cruz', 'El Beni', 'Tarija', 'Pando'].includes(n) ? 'rgba(255,200,61,.3)' : 'none')}
+      <Mapa t={t} cam={[[0, -62.2, -17.8, 1.7], [18, -65.3, -14.5, 1.35], [38, -64.7, -21.5, 1.5], [58, -65, -15.5, 1.15]]}
+        deps relleno={(n) => (['Santa Cruz', 'El Beni', 'Tarija', 'Pando'].includes(n) ? 'rgba(56,217,255,.28)' : 'none')}
         html={(v) => <>{MEDIA_LUNA.map(([n, lon, lat], i) => {
           const xy = v.pt(lon, lat);
           const k = sube(t, 1.2 + i * 1.4, 0.6);
-          return <div key={n} style={{position: 'absolute', left: xy[0], top: xy[1], transform: 'translate(-50%,-50%)', opacity: k, fontFamily: F.titulo, fontSize: 36, color: ORO, textShadow: '0 2px 6px #000', textTransform: 'uppercase'}}>{n}</div>;
+          return <div key={n} style={{position: 'absolute', left: xy[0], top: xy[1], transform: 'translate(-50%,-50%)', opacity: k, fontFamily: F.titulo, fontSize: 36, color: CIAN, textShadow: '0 2px 6px #000', textTransform: 'uppercase'}}>{n}</div>;
         })}</>} />
       <Cartel t={t} a={0.3} b={11} x={80} y={850} w={1500} s={44}>Santa Cruz, Beni, Tarija y Pando exigieron más autonomía frente a La Paz, sobre todo desde 2006</Cartel>
       <Marca />

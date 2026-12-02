@@ -1,18 +1,29 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {F, ORO, ROJO, VERDE, CIAN, NARANJA, Txt, Salto, Entre, Cartel, Campana, Marca, Particulas, Mapa, useT, sube} from './base';
-import {Globo, Filas, Tarjetas} from './comunes';
+import {Globo, Filas, Tarjetas, Coropleta} from './comunes';
 
 const BENI_LON = -65.3, BENI_LAT = -14.5;
 
 // e01 — Cabe un país entero
 export const E01: React.FC = () => {
   const t = useT();
+  const corte = sube(t, 19.5, 1);
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <Mapa t={t} cam={[[0, -63, -16, 1.1], [8, BENI_LON, BENI_LAT, 1.5], [20, BENI_LON, BENI_LAT, 2.2], [30, BENI_LON, BENI_LAT, 2.6]]}
-        relleno={(n) => (n === 'El Beni' ? 'rgba(255,200,61,.85)' : 'none')} />
-      <Entre t={t} a={0} b={30}><AbsoluteFill style={{background: 'rgba(2,4,10,.35)'}} /></Entre>
+      <AbsoluteFill style={{opacity: 1 - corte}}>
+        <Mapa t={t} cam={[[0, -64.5, -17, 1.05], [8, BENI_LON, BENI_LAT, 1.5], [20, BENI_LON, BENI_LAT, 2.2]]}
+          relleno={(n) => (n === 'El Beni' ? 'rgba(255,200,61,.85)' : 'none')} />
+        <Entre t={t} a={0} b={19}><AbsoluteFill style={{background: 'rgba(2,4,10,.35)'}} /></Entre>
+      </AbsoluteFill>
+      <AbsoluteFill style={{opacity: corte, background: '#030306'}}>
+        <Particulas t={t} n={140} color="#ffc83d" vel={0.6} tam={3} semilla="vacio" />
+        <svg width={1920} height={1080} style={{position: 'absolute', opacity: sube(t, 30, 2)}}>
+          <path d="M860 640 h200 v-70 h-100 v-60 h-60 v60 h-40 Z" fill="none" stroke={ORO} strokeWidth={4} opacity={0.8} />
+          <path d="M900 640 L1140 480" stroke={ORO} strokeWidth={3} opacity={0.7} />
+          <path d="M900 670 L1180 520" stroke={ORO} strokeWidth={3} opacity={0.7} />
+        </svg>
+      </AbsoluteFill>
       <Salto t={t} a={0.2} b={7.8} x={80} y={90} s={78} w={1500}>CABE URUGUAY ENTERO</Salto>
       <Salto t={t} a={8} b={19.8} x={80} y={90} s={70} c={ORO} w={1400}>213.564 KM²</Salto>
       <Salto t={t} a={9} b={19.8} x={86} y={220} s={38}>el segundo departamento más grande de Bolivia</Salto>
@@ -45,24 +56,14 @@ export const E02: React.FC = () => {
   );
 };
 
-// e03 — Dos Bolivias (split screen)
+// e03 — Dos Bolivias (coropleta real: densidad por departamento, censo 2024)
 export const E03: React.FC = () => {
   const t = useT();
-  const k = sube(t, 0.4, 1.2);
   return (
-    <AbsoluteFill style={{background: '#000'}}>
-      <AbsoluteFill style={{width: `${50 * k}%`, overflow: 'hidden', background: 'linear-gradient(#2b2440, #534a78)'}}>
-        <Particulas t={t} n={40} color="#cfd6ff" vel={2} tam={2} semilla="nieve" />
-        <Txt x={70} y={70} s={54} f={F.titulo} c="#e9e6ff">ALTIPLANO Y VALLES</Txt>
-        <Txt x={70} y={160} s={34} c="#cfd6ff" w={700}>fríos, por encima de 3.800 m · ciudades de más de un millón</Txt>
-      </AbsoluteFill>
-      <AbsoluteFill style={{left: `${50 * k}%`, width: `${50 * k}%`, overflow: 'hidden', background: 'linear-gradient(#123018, #1e5027)'}}>
-        <Txt x={70} y={70} s={54} f={F.titulo} c={ORO}>LOS LLANOS</Txt>
-        <Txt x={70} y={160} s={34} c="#dfffe0" w={700}>más de la mitad del país · el Beni, casi vacío</Txt>
-      </AbsoluteFill>
-      <div style={{position: 'absolute', left: `${50 * k}%`, top: 0, width: 6, height: 1080, background: '#fff', transform: 'translateX(-3px)'}} />
-      <Salto t={t} a={36} b={50} x={960} y={950} centro s={50} w={1400}>el mismo país, casi como dos países distintos</Salto>
-      <Marca />
+    <AbsoluteFill>
+      <Coropleta />
+      <Salto t={t} a={36} b={50} x={90} y={950} s={34} w={1400} c="#2b1d10">el mismo país, casi como dos países distintos</Salto>
+      <Marca c="#2b1d10" />
     </AbsoluteFill>
   );
 };
@@ -73,14 +74,14 @@ export const E04: React.FC = () => {
   const pueblos: [string, number, number, number][] = [['TRINIDAD', -64.9, -14.83, 2], ['RIBERALTA', -66.1, -11.0, 10], ['GUAYARAMERÍN', -65.35, -10.8, 16], ['SAN BORJA', -66.75, -14.82, 22], ['SANTA ANA', -65.43, -13.75, 28]];
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <Mapa t={t} cam={[[0, BENI_LON, BENI_LAT, 2.2], [36, BENI_LON, BENI_LAT, 2.4]]}
-        relleno={(n) => (n === 'El Beni' ? 'rgba(255,200,61,.3)' : 'none')}
+      <Mapa t={t} cam={[[0, -66.4, -10.9, 2.6], [12, -65.9, -13, 1.9], [24, -66.75, -14.82, 2.4], [36, BENI_LON, BENI_LAT, 2.1]]}
+        relleno={(n) => (n === 'El Beni' ? 'rgba(56,217,255,.22)' : 'none')}
         html={(v) => <>
           {pueblos.map(([n, lon, lat, a]) => {
             const xy = v.pt(lon, lat);
             const k = sube(t, a, 0.6);
             return <div key={n} style={{position: 'absolute', left: xy[0], top: xy[1], opacity: k, transform: 'translate(-50%,-50%)'}}>
-              <div style={{width: 16, height: 16, borderRadius: 8, background: ORO, boxShadow: '0 0 0 10px rgba(255,200,61,.25)'}} />
+              <div style={{width: 16, height: 16, borderRadius: 8, background: CIAN, boxShadow: '0 0 0 10px rgba(56,217,255,.25)'}} />
               <div style={{fontFamily: F.titulo, fontSize: 28, color: '#fff', whiteSpace: 'nowrap', marginTop: 6, textShadow: '0 2px 6px rgba(0,0,0,.9)'}}>{n}</div>
             </div>;
           })}
