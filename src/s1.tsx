@@ -26,10 +26,16 @@ export const E01: React.FC = () => {
 // e02 — La pregunta que no cuadra
 export const E02: React.FC = () => {
   const t = useT();
+  const sol = sube(t, 12, 2);
+  const tacha = sube(t, 20, 1.4);
   return (
-    <AbsoluteFill style={{background: '#000'}}>
-      <Mapa t={t} cam={[[0, BENI_LON, BENI_LAT, 2.6], [12, BENI_LON, BENI_LAT - 1, 2.1], [30, BENI_LON, BENI_LAT, 2.8], [44, BENI_LON, BENI_LAT, 3.4]]}
-        relleno={(n) => (n === 'El Beni' ? 'rgba(255,200,61,.65)' : 'none')} />
+    <AbsoluteFill style={{background: 'linear-gradient(#3a1a0a, #140804)'}}>
+      <Particulas t={t} n={60} color="#ffb347" vel={3} tam={3} semilla="calor" />
+      <svg width={1920} height={1080} style={{position: 'absolute'}}>
+        <circle cx={1500} cy={300} r={160} fill="#ffb347" opacity={0.25 + 0.1 * Math.sin(t * 2)} />
+        <circle cx={1500} cy={300} r={100 * sol} fill="#ffdd99" opacity={0.6} />
+        <line x1={1420} y1={640} x2={1680} y2={300} stroke={ROJO} strokeWidth={14} opacity={tacha} />
+      </svg>
       <Cartel t={t} a={0.3} b={11} x={80} y={820} w={1500} s={56}>¿Por qué casi nadie vive en el Beni de Bolivia?</Cartel>
       <Salto t={t} a={12} b={29} x={80} y={90} s={62} w={1500}>LA RESPUESTA FÁCIL: EL CALOR</Salto>
       <Salto t={t} a={18} b={29} x={80} y={220} s={46} c={ROJO} w={1300}>no aguanta</Salto>
@@ -142,16 +148,26 @@ export const E07: React.FC = () => {
 };
 
 // e08 — Vivir donde el río es la carretera
+const RIO_D = 'M120 940 C 420 820, 500 650, 760 600 S 1180 520, 1300 360 S 1600 180, 1860 120';
+const RIO_PTS: [number, number][] = [[120, 940], [420, 800], [760, 600], [1040, 540], [1300, 360], [1580, 220], [1860, 120]];
+const enRio = (p: number): [number, number] => {
+  const n = RIO_PTS.length - 1, f = p * n, i = Math.max(0, Math.min(n - 1, Math.floor(f))), k = f - i;
+  const [x1, y1] = RIO_PTS[i], [x2, y2] = RIO_PTS[i + 1];
+  return [x1 + (x2 - x1) * k, y1 + (y2 - y1) * k];
+};
 export const E08: React.FC = () => {
   const t = useT();
+  const [bx, by] = enRio((t % 16) / 16);
   return (
-    <AbsoluteFill style={{background: '#000'}}>
-      <Mapa t={t} cam={[[0, -64.9, -14.83, 2.6], [20, -64.9, -14.83, 3], [38, -64.9, -14.83, 2.6]]}
-        relleno={(n) => (n === 'El Beni' ? 'rgba(47,128,237,.25)' : 'none')}
-        html={(v) => {
-          const xy = v.pt(-64.9, -14.83);
-          return <div style={{position: 'absolute', left: xy[0], top: xy[1], transform: 'translate(-50%,-50%)', fontFamily: F.titulo, fontSize: 38, color: '#fff', textShadow: '0 2px 6px #000'}}>TRINIDAD</div>;
-        }} />
+    <AbsoluteFill style={{background: 'linear-gradient(#0a2230,#051018)'}}>
+      <svg width={1920} height={1080} style={{position: 'absolute'}}>
+        <path d={RIO_D} fill="none" stroke="#2f80c7" strokeWidth={46} opacity={0.55} />
+        <path d={RIO_D} fill="none" stroke="#5fd0ff" strokeWidth={6} strokeDasharray="4 22" opacity={0.7} />
+        <circle cx={760} cy={600} r={14} fill={ORO} /><text x={790} y={595} fontFamily={F.titulo} fontSize={30} fill="#fff">TRINIDAD</text>
+        <circle cx={1300} cy={360} r={10} fill="#fff" /><text x={1326} y={356} fontFamily={F.titulo} fontSize={24} fill="#cfe">SAN BORJA</text>
+        <circle cx={1860} cy={120} r={10} fill="#fff" /><text x={1740} y={90} fontFamily={F.titulo} fontSize={24} fill="#cfe">SANTA ANA</text>
+        <path d={`M${bx - 22} ${by} L${bx + 22} ${by} L${bx + 14} ${by + 14} L${bx - 14} ${by + 14} Z`} fill={ORO} stroke="#fff" strokeWidth={2} />
+      </svg>
       <Salto t={t} a={0.3} b={13} x={80} y={90} s={58} w={1500}>EL RÍO ES LA CARRETERA</Salto>
       <Salto t={t} a={22} b={36} x={80} y={850} s={44} w={1500}>Trinidad: rodeada por el Ibare, el Beni y el Mamoré</Salto>
       <Marca />

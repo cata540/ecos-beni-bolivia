@@ -25,12 +25,20 @@ export const E16: React.FC = () => {
   );
 };
 // e17 — Cuando el agua vuelve a cobrar
+const VACA = 'M-40 10 Q-50 -18 -20 -22 Q0 -34 20 -22 Q50 -18 40 10 Q46 24 30 26 L30 36 L20 36 L20 28 L-20 28 L-20 36 L-30 36 L-30 26 Q-46 24 -40 10Z';
 export const E17: React.FC = () => {
   const t = useT();
-  const inund = sube(t, 6, 10);
+  const nivel = 900 - sube(t, 6, 24) * 420;
   return (
-    <AbsoluteFill style={{background: '#000'}}>
-      <Mapa t={t} cam={[[0, -65.3, -14.5, 2.1], [40, -65.3, -14.5, 2.3]]} relleno={(n) => (n === 'El Beni' ? `rgba(255,59,59,${0.15 + inund * 0.4})` : 'none')} />
+    <AbsoluteFill style={{background: 'linear-gradient(#2a1012,#0a0506)'}}>
+      <svg width={1920} height={1080} style={{position: 'absolute'}}>
+        <path d="M520 760 L520 560 L700 560 L700 500 L880 560 L880 760 Z" fill="#3a2a1a" stroke="#1a1008" strokeWidth={4} />
+        {[260, 460, 1120, 1340, 1560].map((x, i) => (
+          <path key={i} d={VACA} fill="#5a3a22" transform={`translate(${x} ${820 - (i % 2) * 20}) scale(1.1)`} opacity={nivel < 820 - (i % 2) * 20 + 10 ? 0.5 : 1} />
+        ))}
+        <rect x={0} y={nivel} width={1920} height={1080 - nivel} fill="#8a1d2a" opacity={0.78} />
+        <rect x={0} y={nivel} width={1920} height={14} fill="#ff5a66" opacity={0.6} />
+      </svg>
       <Salto t={t} a={0.3} b={13} x={80} y={90} s={58} w={1500}>LA INUNDACIÓN VUELVE A COBRAR</Salto>
       <Salto t={t} a={13} b={34} x={80} y={850} s={70} c={ROJO} w={1500}>+100.000 CABEZAS DE GANADO PERDIDAS</Salto>
       <Salto t={t} a={44} b={56} x={80} y={960} s={38} w={1400}>un tramo de carretera cortado deja sin diésel a varios municipios</Salto>
