@@ -1,0 +1,38 @@
+name: render
+on: [workflow_dispatch]
+jobs:
+  trozo:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm install --no-audit --no-fund
+      - shell: bash
+        run: |
+          TOTAL=$(node -e "const t=require('./src/timeline.json');console.log(t.reduce((a,s)=>a+Math.round(s.dur*30),0))")
+          TAM=$(( (TOTAL + 11) / 12 ))
+          A=$(( TAM * ${{ matrix.n }} ))
+          B=$(( A + TAM - 1 ))
+          if [ $B -ge $TOTAL ]; then B=$(( TOTAL - 1 )); fi
+          npx remotion render src/index.tsx Beni trozo_$(printf %02d ${{ matrix.n }}).mp4 --frames=$A-$B --muted --crf=19 --jpeg-quality=92 --timeout=120000
+      - uses: actions/upload-artifact@v4
+        with: {name: "trozo-${{ matrix.n }}", path: "trozo_*.mp4", retention-days: 3}
+  unir:
+    needs: trozo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: "trozo-*", path: partes, merge-multiple: true}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          ls partes
+          for f in $(ls partes/trozo_*.mp4 | sort); do echo "file '$f'" >> lista.txt; done
+          ffmpeg -v error -f concat -safe 0 -i lista.txt -i public/mezcla.m4a -map 0:v -map 1:a -c copy -movflags +faststart beni.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: video-final, path: beni.mp4, retention-days: 3}
